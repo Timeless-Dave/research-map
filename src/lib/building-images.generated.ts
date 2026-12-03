@@ -15,6 +15,15 @@ export interface BuildingImage {
 }
 
 export const BUILDING_IMAGES: Record<string, BuildingImage[]> = {
+  "caldwell-hall": [
+    { name: "caldwell-hall-01", widths: [400, 800, 1600], fallbackWidth: 1600, width: 4928, height: 3264, aspectRatio: 1.5098 },
+  ],
+  "childress-hall": [
+    { name: "childress-hall-01", widths: [400, 800, 1600], fallbackWidth: 1600, width: 4928, height: 3264, aspectRatio: 1.5098 },
+  ],
+  "dawson-hicks-hall": [
+    { name: "dawson-hicks-hall-01", widths: [400], fallbackWidth: 400, width: 780, height: 1024, aspectRatio: 0.7617 },
+  ],
   "human-sciences-building": [
     { name: "human-sciences-building-01", widths: [400, 800, 1600], fallbackWidth: 1600, width: 5712, height: 4284, aspectRatio: 1.3333 },
     { name: "human-sciences-building-02", widths: [400, 800, 1600], fallbackWidth: 1600, width: 5712, height: 4284, aspectRatio: 1.3333 },

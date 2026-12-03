@@ -5,10 +5,12 @@
 // gallery thumbnails downloaded the full-resolution file.
 //
 // Emits, per source image, AVIF + WebP at each width plus a JPEG fallback at the
-// largest width, and writes public/buildings/manifest.json with real intrinsic
+// largest width, and writes src/lib/building-images.generated.ts with real intrinsic
 // dimensions so the UI can reserve layout space.
 //
 // Run: pnpm run optimize:images
+// --missing-only is for adding sources without re-encoding existing variants.
+// It does not detect changed source bytes or encoder settings; use a full run then.
 import { readdir, mkdir, writeFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, extname, basename, relative } from "node:path";
@@ -40,6 +42,9 @@ async function optimize(srcPath, outDir) {
   const widths = WIDTHS.filter((w) => w <= srcWidth);
   if (widths.length === 0) widths.push(srcWidth);
   const largest = Math.max(...widths);
+  if (process.argv.includes('--missing-only') && widths.every(w => ['avif','webp'].every(ext => existsSync(join(outDir, `${name}-${w}.${ext}`)))) && existsSync(join(outDir, `${name}-${largest}.jpg`))) {
+    return { name, widths, fallbackWidth: largest, width: srcWidth, height: srcHeight, aspectRatio: Number((srcWidth / srcHeight).toFixed(4)) };
+  }
 
   const variants = [];
   for (const w of widths) {

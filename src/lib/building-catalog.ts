@@ -66,7 +66,11 @@ const CATALOG: Record<string, Entry> = {
   "harrold-complex": { pinTier: "secondary", category: "Other" },
   "lewis-hall": { pinTier: "secondary", category: "Housing" },
   "douglas-hall": { pinTier: "secondary", category: "Housing" },
-  "childress-hall": { pinTier: "secondary", category: "Housing" },
+  "childress-hall": {
+    pinTier: "secondary",
+    category: "Other",
+    shortDescription: "Home of the University Museum and Cultural Center, in the historic Watson Library building.",
+  },
 };
 
 /**

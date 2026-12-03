@@ -198,6 +198,16 @@ export default function BuildingMediaGallery({
 
   const goPrev = () => onActiveIndexChange((activeIndex - 1 + gallery.length) % gallery.length);
   const goNext = () => onActiveIndexChange((activeIndex + 1) % gallery.length);
+  const caption = tab === 'photos' && (
+    <div className="shrink-0 bg-white px-3 py-2 text-[11px] leading-relaxed text-gray-600">
+      <p>{current.alt}</p>
+      {current.credit && <p>
+        Photo: <a className="underline" href={current.credit.sourceUrl} target="_blank" rel="noopener noreferrer">{current.credit.author}</a>
+        {' · '}<a className="underline" href={current.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{current.credit.license}</a>
+        {'. '}{current.credit.changes}
+      </p>}
+    </div>
+  );
 
   const tabBar = (dark = false) => (
     <div className={`flex border-b ${dark ? "border-white/10 bg-black/80" : "border-gray-200/80 bg-white/95"}`}>
@@ -296,6 +306,7 @@ export default function BuildingMediaGallery({
         </div>
         {tabBar(true)}
         <div className="relative flex-1 min-h-0">{renderMedia(true)}</div>
+        {caption}
       </div>
     );
   }
@@ -311,6 +322,7 @@ export default function BuildingMediaGallery({
           className="absolute top-2 right-2 z-10"
         />
       </div>
+      {caption}
     </div>
   );
 }

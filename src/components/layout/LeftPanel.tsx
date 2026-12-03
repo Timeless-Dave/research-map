@@ -6,10 +6,10 @@ import type { FetchStatus } from "@/types/fetch-status";
 import DirectionsPanel from "@/components/layout/DirectionsPanel";
 import BuildingDetailPanel from "@/components/layout/BuildingDetailPanel";
 import PlaceDetailPanel from "@/components/layout/PlaceDetailPanel";
-import { sortBuildingsWithPhotosFirst } from "@/lib/building-media";
+import { sortBuildingsWithPhotosFirst, getBuildingMedia } from "@/lib/building-media";
 import { buildPlaceCatalog, matchesQuery, type PlaceEntry } from "@/lib/place-catalog";
 import ResponsiveImage from "@/components/media/ResponsiveImage";
-import { getBuildingImages, SITE_IMAGES } from "@/lib/building-images.generated";
+import { SITE_IMAGES } from "@/lib/building-images.generated";
 import { displayBuildingName, resolvePinTier } from "@/lib/building-catalog";
 import { IconDirections } from "@/components/building/MediaIcons";
 import type { DirectionsResult } from "@/lib/directions";
@@ -83,7 +83,7 @@ function BuildingRow({
         <div className="mt-0.5 h-9 w-9 shrink-0 rounded-lg overflow-hidden bg-gray-100">
           <ResponsiveImage
             dir={`/buildings/${building.id}`}
-            image={getBuildingImages(building.id)[0]}
+            image={getBuildingMedia(building.id)?.gallery[0]?.image}
             src={building.image_url}
             alt=""
             // A 36px row thumbnail — the 400px derivative is the smallest step.

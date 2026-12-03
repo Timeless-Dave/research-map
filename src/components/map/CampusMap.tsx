@@ -255,7 +255,10 @@ function addBuildingSource(map: maplibregl.Map, geojson: GeoJSON.FeatureCollecti
   map.addSource('campus-label-points', { type: 'geojson', data: buildPinFeatureCollection(geojson) });
   map.addLayer({ id: 'building-hit-area', type: 'fill', source: SOURCE_ID,
     filter: ['all', ['has', 'building_id'], ['!=', ['get', 'building_id'], 'building']],
-    paint: { 'fill-color': '#c89932', 'fill-opacity': 0.01 } });
+    paint: { 'fill-color': '#e8ba49', 'fill-opacity': 0.65 } });
+  map.addLayer({ id: 'campus-footprint-outline', type: 'line', source: SOURCE_ID,
+    filter: ['all', ['has', 'building_id'], ['!=', ['get', 'building_id'], 'building']],
+    paint: { 'line-color': '#815d13', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 18, 1.5] } });
   map.addLayer({
     id: LAYER_LABELS, type: "symbol", source: 'campus-label-points', minzoom: LABEL_MIN_ZOOM,
     filter: ["all", ["has", "building_id"], ["!=", ["get", "building_id"], "building"]],
@@ -466,6 +469,8 @@ function syncPinSelection(map: maplibregl.Map, selectedId: string | null) {
       ]);
     }
     map.setFilter(LAYER_PINS_SELECTED, ["==", ["get", "building_id"], id]);
+    map.setPaintProperty('building-hit-area', 'fill-color', ['case', ['==', ['get', 'building_id'], id], '#da8e16', '#e8ba49']);
+    map.setPaintProperty('campus-footprint-outline', 'line-color', ['case', ['==', ['get', 'building_id'], id], '#51380a', '#815d13']);
   } catch { /* teardown */ }
 }
 
@@ -1032,6 +1037,8 @@ export default function CampusMap({
     }
     if (map.getLayer("campus-satellite")) map.setLayoutProperty("campus-satellite", "visibility", view === "satellite" ? "visible" : "none");
     setIllustratedGround(map, view === 'illustrated', 'building-hit-area');
+    map.setPaintProperty('building-hit-area', 'fill-opacity', view === 'flat' ? 0.65 : 0.01);
+    map.setLayoutProperty('campus-footprint-outline', 'visibility', view === 'flat' ? 'visible' : 'none');
     map.setPaintProperty(LAYER_LABELS, "text-color", view === "satellite" ? "#ffffff" : "#293831");
     map.setPaintProperty(LAYER_LABELS, "text-halo-color", view === "satellite" ? "#263128" : "#ffffff");
     // Make the controlled angle a constraint, not an interruptible animation:
@@ -1110,6 +1117,7 @@ export default function CampusMap({
         ))}
       </div>
       <MapStatusOverlay status={mapStatus} failure={mapFailure} onRetry={retryMap} inset={mapInset} />
+      {view === 'flat' && mapStatus === 'ready' && <p className="pointer-events-none absolute right-4 md:right-20 z-10 rounded-md bg-white/95 px-2 py-1 text-[11px] text-gray-700 shadow-sm" style={{ bottom: mapInset.bottom + 12 }}>Gold footprints: UAPB buildings</p>}
 
       {/* Map controls — top right */}
       <div className="absolute top-4 right-4 z-10 flex flex-col items-center gap-2">

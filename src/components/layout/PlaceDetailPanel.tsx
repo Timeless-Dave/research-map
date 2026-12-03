@@ -1,4 +1,8 @@
 "use client";
+import { useState } from 'react';
+import BuildingMediaGallery from '@/components/building/BuildingMediaGallery';
+import { getBuildingMedia } from '@/lib/building-media';
+import { getCampusPlace } from '@/lib/campus-places.generated';
 
 import {
   displayBuildingName,
@@ -24,12 +28,15 @@ export default function PlaceDetailPanel({
   onBack,
   onGetDirections,
 }: PlaceDetailPanelProps) {
-  const rawName = building?.name ?? meta?.name ?? buildingId;
+  const place = getCampusPlace(buildingId);
+  const rawName = building?.name ?? meta?.name ?? place?.name ?? buildingId;
+  const media = getBuildingMedia(buildingId);
+  const [photo, setPhoto] = useState({ id: buildingId, index: 0 });
   const name = displayBuildingName(buildingId, rawName);
   const category = resolveCategory(buildingId);
   const description = shortDescriptionFor(buildingId, building?.description);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    building ? `${building.lat},${building.lng}` : `${name} University of Arkansas at Pine Bluff`,
+    building ? `${building.lat},${building.lng}` : place ? `${place.lat},${place.lng}` : `${name} University of Arkansas at Pine Bluff`,
   )}`;
 
   return (
@@ -57,6 +64,7 @@ export default function PlaceDetailPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto min-h-0 px-4 py-4 space-y-4">
+        {media && <BuildingMediaGallery buildingName={name} gallery={media.gallery} activeIndex={photo.id === buildingId ? photo.index : 0} onActiveIndexChange={index => setPhoto({id:buildingId,index})} />}
         <div>
           <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600">
             {category}

@@ -1,0 +1,26 @@
+{
+  "caldwell-hall": {
+    "author":"Valis55 / Shane Vaughn", "date":"2016-05-29",
+    "sourceUrl":"https://commons.wikimedia.org/wiki/File:Caldwell_Hall.jpg",
+    "license":"CC BY-SA 3.0", "licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/",
+    "caption":"Caldwell Hall — oblique exterior view (2016)",
+    "verification":"Commons identifies Caldwell Hall, NRHP 82000843; camera location is adjacent to the catalog footprint. Architectural form agrees with SAH Archipedia.",
+    "changes":"Resized and re-encoded; displayed crop may vary. Derivatives retain CC BY-SA 3.0."
+  },
+  "childress-hall": {
+    "author":"Valis55 / Shane Vaughn", "date":"2016-05-29",
+    "sourceUrl":"https://commons.wikimedia.org/wiki/File:John_Brown_Watson_Memorial_Library_Building.jpg",
+    "license":"CC BY-SA 3.0", "licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/",
+    "caption":"Childress Hall — historic Watson Library, now the museum (2016)",
+    "verification":"UAPB museum page and Arkansas Heritage NRHP nomination identify the historic Watson Library as Childress Hall, not the current John B. Watson Library. Commons camera GPS was not used to assign the current library.",
+    "changes":"Resized and re-encoded; displayed crop may vary. Derivatives retain CC BY-SA 3.0."
+  },
+  "dawson-hicks-hall": {
+    "author":"Carol M. Highsmith / Library of Congress", "date":"2020-11-11",
+    "sourceUrl":"https://www.loc.gov/pictures/item/2020741567/",
+    "license":"No known restrictions on publication", "licenseUrl":"https://www.loc.gov/pictures/item/2020741567/",
+    "caption":"Dawson-Hicks Hall — oblique exterior view (2020)",
+    "verification":"Library of Congress record names Dawson-Hicks Hall at UAPB; the photographed building sign also reads DAWSON-HICKS HALL.",
+    "changes":"Resized and re-encoded; displayed crop may vary."
+  }
+}

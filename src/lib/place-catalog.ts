@@ -1,4 +1,5 @@
 import type { Building } from "@/types";
+import { getBuildingHeroUrl } from './building-media';
 import {
   CAMPUS_PLACES,
   getCampusPlace,
@@ -43,7 +44,7 @@ function fromPlace(place: CampusPlace, building: Building | null): PlaceEntry {
     category: resolveCategory(place.id),
     pinTier: resolvePinTier(place.id),
     description: shortDescriptionFor(place.id, building?.description ?? null),
-    image_url: building?.image_url ?? null,
+    image_url: getBuildingHeroUrl(place.id) ?? building?.image_url ?? null,
     lng: building?.lng ?? place.lng,
     lat: building?.lat ?? place.lat,
     building,
