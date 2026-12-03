@@ -46,7 +46,7 @@ import MapStatusOverlay, {
   type MapFailure,
   type MapStatus,
 } from "@/components/map/MapStatusOverlay";
-import { ILLUSTRATED_ENABLED, resolveMapView } from "@/lib/map-view";
+import { ILLUSTRATED_ENABLED, MAX_VIEW_PITCH, cameraForView, resolveMapView } from "@/lib/map-view";
 import { setIllustratedGround } from "@/lib/illustrated-ground";
 import { useUrlParam } from "@/hooks/use-url-param";
 import { usePathname } from "next/navigation";
@@ -176,6 +176,11 @@ function clampPadding(map: maplibregl.Map, padding: PaddingOptions): PaddingOpti
   };
 }
 
+/** The locked bearing for the current view (illustrated is turned; others are north-up). */
+function viewBearing(map: maplibregl.Map): number {
+  return cameraForView(map.getContainer().dataset.mapView).bearing;
+}
+
 function fitCampusView(map: maplibregl.Map, padding: PaddingOptions, animate = true) {
   try {
     if (map.getContainer().clientWidth < 64 || map.getContainer().clientHeight < 64) return;
@@ -185,13 +190,31 @@ function fitCampusView(map: maplibregl.Map, padding: PaddingOptions, animate = t
     // MapLibre adds fitBounds padding to persistent camera padding. Apply it
     // once here; double-padding pushed the phone campus above the viewport.
     map.setPadding(clampPadding(map, padding));
-    map.fitBounds(getMainCampusFitBounds(), {
-      padding: 0,
-      pitch: map.getPitch(),
-      bearing: 0,
-      duration: cameraDuration(animate ? 600 : 0, reduced),
-      maxZoom:  BUILDING_FOCUS_ZOOM,
-    });
+    const bounds = getMainCampusFitBounds();
+    const pitch = map.getPitch();
+    const bearing = viewBearing(map);
+    // fitBounds at a steep pitch ignored the side-panel padding and pushed the
+    // campus under the panel. Size the view top-down, then tilt around the
+    // campus centre so the persistent padding keeps it in the visible area.
+    const fit = pitch > 0 ? map.cameraForBounds(bounds, { padding: 0, bearing }) : undefined;
+    if (fit?.zoom != null) {
+      const [[w, s], [e, n]] = bounds;
+      map.easeTo({
+        center: [(w + e) / 2, (s + n) / 2],
+        zoom: Math.min(fit.zoom + 0.35, BUILDING_FOCUS_ZOOM),
+        pitch,
+        bearing,
+        duration: cameraDuration(animate ? 600 : 0, reduced),
+      });
+    } else {
+      map.fitBounds(bounds, {
+        padding: 0,
+        pitch,
+        bearing,
+        duration: cameraDuration(animate ? 600 : 0, reduced),
+        maxZoom:  BUILDING_FOCUS_ZOOM,
+      });
+    }
     const enforceMinZoom = () => {
       if ((map as maplibregl.Map & { __fitToken?: symbol }).__fitToken !== token) return;
       if (!isMapReady(map)) return;
@@ -292,7 +315,7 @@ function focusBuilding(
       center:  coord,
       zoom:    BUILDING_FOCUS_ZOOM,
       pitch: map.getPitch(),
-      bearing: 0,
+      bearing: viewBearing(map),
       padding: clampPadding(map, padding),
       duration: cameraDuration(animate ? 900 : 0, prefersReducedMotion()),
     });
@@ -517,7 +540,7 @@ function fitRouteBounds(map: maplibregl.Map, route: DirectionsResult, padding: P
     map.fitBounds([[w, s], [e, n]], {
       padding: 0,
       pitch: map.getPitch(),
-      bearing: 0,
+      bearing: viewBearing(map),
       duration: cameraDuration(600, prefersReducedMotion()),
       maxZoom:  BUILDING_FOCUS_ZOOM,
     });
@@ -772,13 +795,12 @@ export default function CampusMap({
       style:   MAP_STYLE,
       center:  INITIAL_CENTER,
       zoom:    INITIAL_ZOOM,
-      pitch: resolveMapView(new URLSearchParams(window.location.search).get('view')) === 'illustrated' ? 35 : 0,
-      bearing: 0,
+      ...cameraForView(resolveMapView(new URLSearchParams(window.location.search).get('view'))),
       minZoom: CAMPUS_MIN_ZOOM,
       maxZoom: CAMPUS_MAX_ZOOM,
       maxBounds: MAP_MAX_BOUNDS,
-      // Controlled north-up view. Only the view switch changes pitch.
-      maxPitch: 35,
+      // Controlled camera. Only the view switch changes pitch and bearing.
+      maxPitch: MAX_VIEW_PITCH,
       pitchWithRotate: false,
       dragRotate: false,
       touchPitch: false,
@@ -978,7 +1000,7 @@ export default function CampusMap({
           center:   focusPoint,
           zoom:     ROUTE_STEP_ZOOM,
           pitch: map.getPitch(),
-          bearing:  0,
+          bearing: viewBearing(map),
           padding:  clampPadding(map, padding),
           duration: cameraDuration(animate ? 600 : 0, prefersReducedMotion()),
         });
@@ -1017,7 +1039,7 @@ export default function CampusMap({
     const timer = setTimeout(() => {
       if (!isMapReady(map)) return;
       if (!routeRef.current && !prevSelectedIdRef.current) fitCampusView(map, buildMapPadding(mapInset), false);
-      else map.easeTo({ padding: clampPadding(map, buildMapPadding(mapInset)), pitch: map.getContainer().dataset.mapView === 'illustrated' ? 35 : 0, duration: cameraDuration(200, prefersReducedMotion()) });
+      else map.easeTo({ padding: clampPadding(map, buildMapPadding(mapInset)), ...cameraForView(map.getContainer().dataset.mapView), duration: cameraDuration(200, prefersReducedMotion()) });
     }, 100);
     return () => clearTimeout(timer);
   }, [mapInset, styleReady]);
@@ -1043,11 +1065,13 @@ export default function CampusMap({
     map.setPaintProperty(LAYER_LABELS, "text-halo-color", view === "satellite" ? "#263128" : "#ffffff");
     // Make the controlled angle a constraint, not an interruptible animation:
     // wheel/pinch during a view change must not strand the map at 12° or 24°.
-    const pitch = view === 'illustrated' ? 35 : 0;
+    const { pitch, bearing } = cameraForView(view);
     map.setMinPitch(0);
     map.setMaxPitch(pitch);
     map.setMinPitch(pitch);
-    map.jumpTo({ pitch, bearing: 0 });
+    map.jumpTo({ pitch, bearing });
+    // A new angle changes how much of campus fits on screen: reframe it.
+    if (!routeRef.current && !prevSelectedIdRef.current) fitCampusView(map, paddingRef.current, false);
     if (view === "illustrated") {
       void import("@/lib/illustrated-layer").then(({ createIllustratedLayer }) => {
         if (cancelled || !isMapReady(map)) return;

@@ -73,11 +73,21 @@ export function usePanelInset(): {
   useEffect(() => {
     window.addEventListener("resize", schedule);
     window.addEventListener("orientationchange", schedule);
+    // React may run this effect twice (Strict Mode): re-observe and re-measure,
+    // or the phone sheet is never measured and the map frames campus under it.
+    const node = nodeRef.current;
+    if (node && observerRef.current) {
+      observerRef.current.observe(node);
+      const parent = node.offsetParent ?? node.parentElement;
+      if (parent) observerRef.current.observe(parent);
+    }
+    schedule();
     return () => {
       window.removeEventListener("resize", schedule);
       window.removeEventListener("orientationchange", schedule);
       observerRef.current?.disconnect();
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
     };
   }, [schedule]);
 

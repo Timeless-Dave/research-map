@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function ready(page: Page, query = '?view=illustrated') {
   await page.goto(`/${query}`);
-  test.skip(process.env.NEXT_PUBLIC_ILLUSTRATED_MAP !== 'true', 'Build and test with NEXT_PUBLIC_ILLUSTRATED_MAP=true');
+  test.skip(process.env.NEXT_PUBLIC_ILLUSTRATED_MAP === 'false', 'Illustrated view disabled with NEXT_PUBLIC_ILLUSTRATED_MAP=false');
   await expect(page.getByRole('button', { name: 'Illustrated', exact: true })).toBeVisible();
   await expect(page.getByTestId('map-host')).toHaveAttribute('data-models', 'ready', { timeout: 45000 });
-  await expect(page.getByTestId('map-host')).toHaveAttribute('data-map-pitch', '35.00');
+  await expect(page.getByTestId('map-host')).toHaveAttribute('data-map-pitch', '55.00');
   // A canvas alone used to pass while the MapLibre 6 worker never loaded.
   await expect.poll(async () => Number(await page.getByTestId('map-host').getAttribute('data-map-features')), { timeout: 30000 }).toBeGreaterThan(0);
 }
@@ -36,7 +36,7 @@ test('single canvas, URL view switching, selection and browser history', async (
 test('failed GLB falls back without losing search or selection', async ({ page }) => {
   await page.route('**/illustrated/campus.glb', route => route.abort());
   await page.goto('/?view=illustrated&building=stem-building');
-  test.skip(process.env.NEXT_PUBLIC_ILLUSTRATED_MAP !== 'true', 'Feature flag disabled');
+  test.skip(process.env.NEXT_PUBLIC_ILLUSTRATED_MAP === 'false', 'Feature flag disabled');
   await expect(page.getByText('Illustrated view unavailable. Showing the flat map.')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('map-host')).toHaveAttribute('data-map-view', 'flat');
   await expect(page).toHaveURL(/building=stem-building/);
@@ -62,8 +62,8 @@ test('zoom limits and locked illustrated camera', async ({ page }) => {
   for (let i=0;i<12;i++) { await page.getByRole('button', { name: 'Zoom out', exact: true }).click(); await page.waitForTimeout(300); }
   await expect(host).toHaveAttribute('data-map-zoom', '12.00');
   await expect(host).toHaveAttribute('data-model-detail-visible', 'false');
-  await expect(host).toHaveAttribute('data-map-pitch', '35.00');
-  await expect(host).toHaveAttribute('data-map-bearing', '0.00');
+  await expect(host).toHaveAttribute('data-map-pitch', '55.00');
+  await expect(host).toHaveAttribute('data-map-bearing', '30.00');
 });
 
 test('detail download failure preserves base models and selection', async ({ page }) => {
@@ -120,7 +120,7 @@ test('phone navigation remains reachable at every sheet detent', async ({ page, 
   await page.getByRole('tab', { name: 'Directions', exact: true }).click();
   await expect(page.getByRole('combobox').first()).toBeVisible();
   await page.waitForTimeout(800);
-  await expect(page.getByTestId('map-host')).toHaveAttribute('data-map-pitch', '35.00');
+  await expect(page.getByTestId('map-host')).toHaveAttribute('data-map-pitch', '55.00');
   await page.getByRole('tab', { name: 'Locations', exact: true }).click();
   await expect(page.locator('button[data-id="stem-building"]')).toBeAttached();
 });

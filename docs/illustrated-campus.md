@@ -173,3 +173,21 @@ Keep the feature flag off for public release until these are accepted:
 
 The database and deliberately deferred research-data accuracy decision remain
 outside this phase. Nothing here certifies that deployed RLS changes were applied.
+
+## Illustrated style pass — December 3, 2026
+
+The illustrated view is now the default (set `NEXT_PUBLIC_ILLUSTRATED_MAP=false`
+to hide it). It is restyled toward isometric campus-illustration maps:
+
+- Locked camera: pitch 55°, bearing 30° (`VIEW_CAMERA` in `src/lib/map-view.ts`);
+  flat and satellite stay north-up and top-down. No user rotation or tilt.
+- Buildings are restyled at load time (`stylizeIllustration` in
+  `src/lib/illustrated-layer.ts`): unlit flat colors per face direction (light
+  roof, lit side, shaded side), thin outlines, per-material palette. Heights are
+  exaggerated 1.6× for legibility at an angle; this is an illustration choice,
+  not a height measurement. The Blender script still owns geometry.
+- Ground (`src/lib/illustrated-ground.ts`): green campus field, white roads with
+  casing, cream paths, light parking, and a fade over the basemap outside campus.
+- Tilted views size the campus top-down and then tilt around its centre, because
+  `fitBounds` at a steep pitch ignored the side-panel padding.
+- No trees were added: there is still no surveyed tree data.

@@ -39,7 +39,7 @@ test.describe("campus map", () => {
   });
 
   test("map does not rotate or tilt", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?view=flat");
     await waitForMapReady(page);
 
     const box = await page.locator(MAP_CANVAS).first().boundingBox();

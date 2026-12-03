@@ -186,6 +186,11 @@ export function getMaskZones(geojson: GeoJSON.FeatureCollection): MaskZones {
   return cachedMaskZones;
 }
 
+/** Mask zones once getMaskZones has run, or null before the map data loads. */
+export function getCachedMaskZones(): MaskZones | null {
+  return cachedMaskZones;
+}
+
 export function clearMaskZonesCache() {
   cachedMaskZones = null;
 }
